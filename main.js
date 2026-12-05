@@ -45,7 +45,31 @@ const TROPICAL = {
   turbidity: 0.02,
 };
 
+const bootEl = document.getElementById('boot');
+const appEl = document.getElementById('app');
+const failEl = document.getElementById('webgl-fail');
+const failMsg = document.getElementById('webgl-fail-msg');
+
+function showFail(msg) {
+  if (bootEl) bootEl.hidden = true;
+  if (failEl) {
+    failEl.hidden = false;
+    if (failMsg && msg) failMsg.textContent = msg;
+  }
+  console.error(msg || 'WebGL2 unavailable');
+  throw new Error(msg || 'WebGL2 unavailable');
+}
+
 const canvas = document.getElementById('c');
+if (!canvas) showFail('页面缺少画布元素。');
+
+// Probe WebGL2 before constructing renderer (Ultra-Water needs GLSL3)
+{
+  const probe = document.createElement('canvas');
+  const gl2 = probe.getContext('webgl2', { powerPreference: 'high-performance' });
+  if (!gl2) showFail('当前浏览器不支持 WebGL2，或 GPU 被禁用。');
+}
+
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: false,
@@ -54,6 +78,7 @@ const renderer = new THREE.WebGLRenderer({
   alpha: false,
   powerPreference: 'high-performance',
 });
+if (!renderer.capabilities.isWebGL2) showFail('Three.js 未能获得 WebGL2 上下文。');
 renderer.autoClear = false;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -61,9 +86,15 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 
-const quality = { resolution: 1, msaa: 4, reflections: true, reflectionScale: 0.5 };
+const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+const quality = {
+  resolution: isMobile ? 0.85 : 1,
+  msaa: isMobile ? 0 : 4,
+  reflections: !isMobile,
+  reflectionScale: isMobile ? 0.35 : 0.55,
+};
 
-const camera = new THREE.PerspectiveCamera(48, 1, 0.5, 80000);
+const camera = new THREE.PerspectiveCamera(46, 1, 0.5, 80000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
@@ -73,7 +104,7 @@ controls.maxDistance = 2500;
 
 // —— Ultra-Water world ————————————————————————————————————————————————
 const sky = new SkySystem(renderer);
-Object.assign(sky.params, { elevation: LAGOON.elevation, azimuth: LAGOON.azimuth, cloudCoverage: 0.28, turbidity: 2.2 });
+Object.assign(sky.params, { elevation: LAGOON.elevation, azimuth: LAGOON.azimuth, cloudCoverage: 0.22, turbidity: 1.85 });
 
 const shore = bakeShoreMap(islandHeight, 1800, 512);
 const tex = bakeWaterTextures(renderer);
@@ -121,8 +152,11 @@ surface.uniforms.uShadowMatrix.value = terrain.uniforms.uSunShadowMatrix.value =
 surface.uniforms.uShadowBias.value = 0.05 / (sunLight.shadow.camera.far - sunLight.shadow.camera.near);
 
 // Soft fill so plant PBR materials read outdoors
-const hemi = new THREE.HemisphereLight(0xb8d4f0, 0x8a8470, 0.35);
+const hemi = new THREE.HemisphereLight(0x9ec4e8, 0x6a6558, 0.42);
 scene.add(hemi);
+const fill = new THREE.DirectionalLight(0xa8c8e8, 0.22);
+fill.position.set(-400, 280, -200);
+scene.add(fill);
 
 const query = new WaterQuery(renderer, surface, 64);
 const underwater = new UnderwaterPass(surface, camera, caustics.uniforms);
@@ -152,9 +186,11 @@ const snow = new MarineSnow(surface);
 waterScene.add(surface.mesh, spray.mesh, spray.splash, snow.mesh);
 
 const post = new PostFX(renderer);
-post.params.bloomStrength = 0.05;
-post.params.bloomThreshold = 1.5;
-post.params.saturation = 1.08;
+post.params.bloomStrength = 0.09;
+post.params.bloomThreshold = 1.15;
+post.params.saturation = 1.12;
+post.params.contrast = 1.08;
+post.params.keyValue = 0.15; // moodier film key, not crushed
 
 function applyTropicalPreset() {
   const su = surface.uniforms;
@@ -196,12 +232,17 @@ function resizeToView() {
   makeTargets();
 }
 
+let plantRef = null;
+
 function applySun() {
   sky.update();
   sunLight.position.copy(sky.sunDir).multiplyScalar(2000);
   sunLight.color.setRGB(sky.sunColor.x, sky.sunColor.y, sky.sunColor.z).multiplyScalar(1 / Math.max(sky.sunColor.x, 1e-4));
-  sunLight.intensity = Math.PI * Math.max(sky.sunColor.x, 1e-4);
+  // Slightly cooler key so shadows stay readable blue-grey, not pure black
+  sunLight.color.lerp(new THREE.Color(0xc8d8f0), 0.08);
+  sunLight.intensity = Math.PI * Math.max(sky.sunColor.x, 1e-4) * 0.95;
   renderer.shadowMap.needsUpdate = true;
+  if (plantRef?.setSunDir) plantRef.setSunDir(sky.sunDir);
 }
 
 function coast(bearingDeg) {
@@ -253,6 +294,7 @@ const plant = buildPlant(scene, {
   skipPark: true,
   reflectionLayer: REFLECT_LAYER,
 });
+plantRef = plant;
 plant.root.position.set(plantPad.x, plantPad.y + 0.15, plantPad.z);
 plant.root.scale.setScalar(PLANT_SCALE);
 // Align plant spine roughly along the coast (tangent)
@@ -296,13 +338,13 @@ window.addEventListener('resize', resizeToView);
 const params = {
   flowSpeed: 1.15,
   autoTour: false,
-  exposure: 1,
+  exposure: 0.95,
 };
 const guiHost = document.getElementById('gui-host');
 const gui = bindGui(guiHost, [
   { key: 'flowSpeed', label: '流速 FlowSpeed', min: 0.2, max: 4, step: 0.05, default: 1.15 },
   { key: 'autoTour', label: '自动巡游 AutoTour', default: false },
-  { key: 'exposure', label: '曝光 Exposure', min: 0.4, max: 2.5, step: 0.01, default: 1 },
+  { key: 'exposure', label: '曝光 Exposure', min: 0.4, max: 2.5, step: 0.01, default: 0.95 },
 ], params, (key, value) => {
   if (key === 'flowSpeed') plant.setFlowSpeed(value);
   if (key === 'autoTour') {
@@ -362,6 +404,14 @@ function startTour() {
   ui.showStage(0);
 }
 
+function flyToOverview() {
+  applyLagoonCamera();
+  fly.active = false;
+  plant.setHighlight(-1);
+  selected = -1;
+  ui.hidePanel();
+}
+
 const ui = initUI({
   onSelectStage(index) {
     if (index < 0) {
@@ -379,6 +429,34 @@ const ui = initUI({
     params.autoTour = on;
     if (on) startTour();
   },
+  onOverview() {
+    autoTour = false;
+    params.autoTour = false;
+    ui.setTouring(false);
+    flyToOverview();
+  },
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key >= '1' && e.key <= '8') {
+    const idx = Number(e.key) - 1;
+    autoTour = false;
+    params.autoTour = false;
+    ui.setTouring(false);
+    flyToStage(idx);
+    ui.showStage(idx);
+  } else if (e.key === '0' || e.key === 'Escape') {
+    autoTour = false;
+    params.autoTour = false;
+    ui.setTouring(false);
+    flyToOverview();
+  } else if (e.key === 't' || e.key === 'T') {
+    autoTour = !autoTour;
+    params.autoTour = autoTour;
+    ui.setTouring(autoTour);
+    if (autoTour) startTour();
+  }
 });
 
 function onPointer(event, isClick) {
@@ -500,6 +578,11 @@ function loop(now) {
   renderFrame(dt, elapsed);
   requestAnimationFrame(loop);
 }
+
+// Boot complete — lift overlay; glass HUD already over full-bleed scene
+if (bootEl) bootEl.hidden = true;
+resizeToView();
+applySun();
 
 requestAnimationFrame(loop);
 

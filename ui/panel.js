@@ -1,9 +1,11 @@
 /**
- * panel.js — Accent-ladder Chinese HUD (water-blue)
+ * panel.js — Aerial glass Chinese HUD
  */
 import { STAGES, METHODS } from '../plant/stages.js';
 
-export function initUI({ onSelectStage, onAutoTour }) {
+const CLARITY = [0.32, 0.42, 0.55, 0.7, 0.82, 0.9, 0.96, 1.0];
+
+export function initUI({ onSelectStage, onAutoTour, onOverview }) {
   const stageList = document.getElementById('stage-list');
   const detailTitle = document.getElementById('detail-title');
   const detailAnno = document.getElementById('detail-anno');
@@ -13,10 +15,14 @@ export function initUI({ onSelectStage, onAutoTour }) {
   const methodLegend = document.getElementById('method-legend');
   const tooltip = document.getElementById('tooltip');
   const btnTour = document.getElementById('btn-tour');
+  const btnOverview = document.getElementById('btn-overview');
   const btnClose = document.getElementById('btn-close-panel');
   const sidePanel = document.getElementById('side-panel');
   const statSelected = document.getElementById('stat-selected');
   const statStages = document.getElementById('stat-stages');
+  const statClarity = document.getElementById('stat-clarity');
+  const clarityFill = document.getElementById('clarity-fill');
+  const detailClarity = document.getElementById('detail-clarity');
 
   if (statStages) statStages.textContent = String(STAGES.length);
 
@@ -26,7 +32,7 @@ export function initUI({ onSelectStage, onAutoTour }) {
     btn.type = 'button';
     btn.className = 'stage-btn';
     btn.dataset.index = String(s.index);
-    btn.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="name">${s.name}</span>`;
+    btn.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="idx">${s.index + 1}</span><span class="name">${s.name}</span>`;
     btn.addEventListener('click', () => {
       onSelectStage(s.index);
       showStage(s.index);
@@ -73,6 +79,12 @@ export function initUI({ onSelectStage, onAutoTour }) {
       detailChip.textContent = `第 ${index + 1} 段`;
     }
     if (statSelected) statSelected.textContent = s.short || s.name;
+    const c = CLARITY[index] ?? 0.5;
+    if (statClarity) statClarity.textContent = `${Math.round(c * 100)}%`;
+    if (detailClarity) {
+      detailClarity.hidden = false;
+      if (clarityFill) clarityFill.style.width = `${Math.round(c * 100)}%`;
+    }
     if (s.method) {
       detailMethod.hidden = false;
       detailMethod.textContent = `相关方法 · ${s.method}`;
@@ -88,12 +100,20 @@ export function initUI({ onSelectStage, onAutoTour }) {
     sidePanel.hidden = true;
     setActiveButton(-1);
     if (statSelected) statSelected.textContent = '—';
+    if (statClarity) statClarity.textContent = '—';
     if (detailChip) detailChip.hidden = true;
+    if (detailClarity) detailClarity.hidden = true;
   }
 
   btnClose?.addEventListener('click', () => {
     hidePanel();
     onSelectStage(-1);
+  });
+
+  btnOverview?.addEventListener('click', () => {
+    hidePanel();
+    onSelectStage(-1);
+    onOverview?.();
   });
 
   let touring = false;
@@ -135,3 +155,5 @@ export function initUI({ onSelectStage, onAutoTour }) {
     },
   };
 }
+
+export { CLARITY };

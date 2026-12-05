@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="自来水厂净水过程 · Lagoon 海岸三维交互可视化" />
   <title>自来水厂净水过程</title>
+  <base href="./" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
   {
@@ -19,26 +21,44 @@
   </script>
 </head>
 <body>
+  <div id="boot">
+    <div class="boot-card">
+      <div class="boot-mark" aria-hidden="true"></div>
+      <h1>自来水厂净水过程</h1>
+      <p>正在建立 Lagoon 海岸与厂区工艺孪生…</p>
+      <div class="boot-bar"><i id="boot-fill"></i></div>
+      <p class="boot-note" id="boot-note">需要 WebGL2 · 建议使用桌面 Chrome / Edge / Safari</p>
+    </div>
+  </div>
+
   <div id="app">
-    <header id="topbar">
+    <main id="viewport">
+      <canvas id="c" tabindex="0" aria-label="三维净水厂场景"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+      <div id="tooltip" hidden></div>
+      <p id="hud-hint">点击工艺段 · 拖拽旋转 · 滚轮缩放 · 键盘 1–8 直达</p>
+    </main>
+
+    <header id="topbar" class="glass-panel">
       <div class="brand">
         <span class="mark" aria-hidden="true"></span>
         <div class="brand-text">
           <h1>自来水厂净水过程</h1>
-          <p class="sub">市政净水厂数字孪生 · Lagoon 海岸</p>
+          <p class="sub">市政净水厂数字孪生 · Ultra-Water Lagoon</p>
         </div>
       </div>
       <div class="top-meta">
         <span class="stat-chip"><span class="stat-label">工艺段</span><span class="stat-value" id="stat-stages">8</span></span>
         <span class="stat-chip"><span class="stat-label">选中</span><span class="stat-value" id="stat-selected">—</span></span>
+        <span class="stat-chip"><span class="stat-label">水质</span><span class="stat-value" id="stat-clarity">—</span></span>
       </div>
-      <div class="top-divider" aria-hidden="true"></div>
       <div class="top-actions">
+        <button type="button" id="btn-overview" class="btn btn-ghost">全景</button>
         <button type="button" id="btn-tour" class="btn btn-ghost">自动巡游</button>
       </div>
     </header>
 
-    <aside id="stage-rail" aria-label="工艺阶段">
+    <aside id="stage-rail" class="glass-panel" aria-label="工艺阶段">
       <div class="rail-label">工艺流程</div>
       <nav id="stage-list" class="stage-nav"></nav>
       <div class="rail-rule"></div>
@@ -46,13 +66,7 @@
       <div id="method-legend" class="method-legend"></div>
     </aside>
 
-    <main id="viewport">
-      <canvas id="c"></canvas>
-      <div id="tooltip" hidden></div>
-      <p id="hud-hint">点击阶段查看说明 · 拖拽旋转 · 滚轮缩放</p>
-    </main>
-
-    <aside id="side-panel" class="detail-sheet" aria-label="阶段说明" hidden>
+    <aside id="side-panel" class="detail-sheet glass-panel" aria-label="阶段说明" hidden>
       <div class="sheet-head">
         <div class="crumb">
           <span class="crumb-parent">工艺流程</span>
@@ -66,10 +80,23 @@
       <p id="detail-anno" class="anno"></p>
       <p id="detail-body" class="body"></p>
       <p id="detail-method" class="method-pill" hidden></p>
+      <div id="detail-clarity" class="clarity-meter" hidden>
+        <span class="clarity-label">阶段水质清澈度</span>
+        <div class="clarity-track"><i id="clarity-fill"></i></div>
+      </div>
     </aside>
 
-    <aside id="gui-host" aria-label="参数"></aside>
+    <aside id="gui-host" class="glass-panel" aria-label="参数"></aside>
   </div>
+
+  <div id="webgl-fail" hidden>
+    <div class="boot-card">
+      <h1>无法启动三维场景</h1>
+      <p id="webgl-fail-msg">当前浏览器不支持 WebGL2，或 GPU 被禁用。</p>
+      <p class="boot-note">请改用最新桌面 Chrome / Edge / Safari，并开启硬件加速。</p>
+    </div>
+  </div>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>

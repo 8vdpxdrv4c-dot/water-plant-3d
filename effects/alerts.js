@@ -3,7 +3,7 @@
  */
 import * as THREE from 'three';
 
-const LEVEL_COLOR = { info: 0x2b9fff, warn: 0xff9944, critical: 0xff4455, select: 0x2b9fff };
+const LEVEL_COLOR = { info: 0x4db8ff, warn: 0xff9944, critical: 0xff4455, select: 0x4db8ff };
 
 const RingShader = {
   uniforms: {

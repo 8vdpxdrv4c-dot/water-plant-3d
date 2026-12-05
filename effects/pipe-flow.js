@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 
 const MEDIUM = {
-  water: { color: new THREE.Color(0x4db8ff), emissive: new THREE.Color(0x1a70c0), opacity: 0.55, energy: 0.35 },
-  liquid: { color: new THREE.Color(0x2b9fff), emissive: new THREE.Color(0x1560a8), opacity: 0.5, energy: 0.3 },
+  water: { color: new THREE.Color(0x5ec8ff), emissive: new THREE.Color(0x1a70c0), opacity: 0.72, energy: 0.55 },
+  liquid: { color: new THREE.Color(0x3ab0ff), emissive: new THREE.Color(0x1560a8), opacity: 0.65, energy: 0.45 },
 };
 
 const FlowShader = {
@@ -64,8 +64,8 @@ const FlowShader = {
       vec3 col = uColor * (0.55 + bands * 0.55);
       col += uEmissive * uEnergy * 0.35;
       col += vec3(0.75, 0.9, 1.0) * fres * 0.4;
-      float alpha = uOpacity * (0.5 + bands * 0.5) * mix(0.3, 1.0, uValve);
-      gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.85));
+      float alpha = uOpacity * (0.55 + bands * 0.55) * mix(0.35, 1.0, uValve);
+      gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
     }
   `,
 };
@@ -74,10 +74,10 @@ function makeShell(curve, radial, tubular, shellColor) {
   const geo = new THREE.TubeGeometry(curve, tubular, radial, 20, false);
   const mat = new THREE.MeshPhysicalMaterial({
     color: shellColor,
-    metalness: 0.06,
-    roughness: 0.36,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.32,
+    metalness: 0.72,
+    roughness: 0.38,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
     envMapIntensity: 1.05,
     side: THREE.DoubleSide,
   });
@@ -113,7 +113,7 @@ export function createPipeSegment(curve, opts = {}) {
   const radius = opts.radius ?? 0.22;
   const flowSpeed = opts.flowSpeed ?? 1.4;
   const tubular = opts.tubular ?? 64;
-  const shellColor = opts.shellColor ?? 0x2a8fd4;
+  const shellColor = opts.shellColor ?? 0x6a7580;
   const group = new THREE.Group();
   group.name = 'pipeSegment';
 
@@ -126,7 +126,7 @@ export function createPipeSegment(curve, opts = {}) {
       const p = curve.getPointAt(t);
       const flange = new THREE.Mesh(
         new THREE.CylinderGeometry(radius * 1.35, radius * 1.35, 0.12, 16),
-        new THREE.MeshPhysicalMaterial({ color: 0x1a86e0, metalness: 0.1, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.2 })
+        new THREE.MeshPhysicalMaterial({ color: 0x8a949e, metalness: 0.85, roughness: 0.32, clearcoat: 0.3, clearcoatRoughness: 0.35 })
       );
       flange.position.copy(p);
       const tan = curve.getTangentAt(t);

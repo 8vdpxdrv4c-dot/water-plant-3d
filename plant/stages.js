@@ -1,5 +1,5 @@
 /**
- * stages.js — 8 purification stages + callout labels for product-viz
+ * stages.js — 8 purification stages + closer cinematic camera offsets
  */
 export const STAGES = [
   {
@@ -9,10 +9,10 @@ export const STAGES = [
     short: '取水口',
     callout: '取水口',
     annotation: '从河流、水库等天然水源取水，进入净水厂管网。',
-    detail: '天然水经取水口进入处理系统，是整条净水工艺线的起点。',
+    detail: '天然水经取水口进入处理系统，是整条净水工艺线的起点。格栅拦截漂浮物，泵房将原水送入后续单元。',
     method: null,
-    accent: 0x2b9fff,
-    camOffset: { x: -5, y: 10, z: 13 },
+    accent: 0x4db8ff,
+    camOffset: { x: -4.2, y: 7.5, z: 9.5 },
   },
   {
     id: 'flocculant',
@@ -21,10 +21,10 @@ export const STAGES = [
     short: '加絮凝剂',
     callout: '加药池',
     annotation: '吸附水中悬浮的杂质',
-    detail: '投加絮凝剂，使细小悬浮颗粒聚集成较大絮体，便于后续沉淀去除。',
+    detail: '投加絮凝剂，使细小悬浮颗粒聚集成较大絮体，便于后续沉淀去除。可见加药罐、计量泵与絮凝反应区。',
     method: '吸附',
-    accent: 0x2b9fff,
-    camOffset: { x: -4, y: 9, z: 12 },
+    accent: 0x4db8ff,
+    camOffset: { x: -3.2, y: 6.8, z: 8.8 },
   },
   {
     id: 'sedimentation',
@@ -33,10 +33,10 @@ export const STAGES = [
     short: '沉淀池',
     callout: '反应池',
     annotation: '沉降杂质',
-    detail: '絮体在反应沉淀池中缓慢沉降，除去水中大部分不溶性杂质。',
+    detail: '絮体在反应沉淀池中缓慢沉降；斜管（斜板）加大沉淀面积，泥渣落入斗槽，上清液进入过滤单元。',
     method: '沉淀',
-    accent: 0x2b9fff,
-    camOffset: { x: -2, y: 11, z: 14 },
+    accent: 0x4db8ff,
+    camOffset: { x: -1.5, y: 8.2, z: 10.5 },
   },
   {
     id: 'filtration',
@@ -45,10 +45,10 @@ export const STAGES = [
     short: '过滤池',
     callout: '过滤池',
     annotation: '除去不溶性杂质',
-    detail: '水流经砂滤 / 滤料层，进一步截留残留悬浮物与不溶性杂质。',
+    detail: '水流经无烟煤 / 石英砂 / 砾石滤料层，截留残留悬浮物。池内可见滤料分层、排水槽与底部配水支管。',
     method: '过滤',
-    accent: 0x2b9fff,
-    camOffset: { x: 0, y: 10, z: 12 },
+    accent: 0x4db8ff,
+    camOffset: { x: 0.2, y: 7.2, z: 9.0 },
   },
   {
     id: 'carbon',
@@ -57,10 +57,10 @@ export const STAGES = [
     short: '活性炭池',
     callout: '活性炭',
     annotation: '除去可溶性杂质，色素、异味',
-    detail: '活性炭多孔表面吸附可溶性有机物、色素与异味，提升感官水质。',
+    detail: '颗粒活性炭压力罐多孔表面吸附可溶性有机物、色素与异味。管汇连接进出水，提升感官水质。',
     method: '吸附',
-    accent: 0x2b9fff,
-    camOffset: { x: 2, y: 11, z: 13 },
+    accent: 0x4db8ff,
+    camOffset: { x: 1.8, y: 8.0, z: 10.0 },
   },
   {
     id: 'disinfection',
@@ -69,10 +69,10 @@ export const STAGES = [
     short: '投药消毒',
     callout: '消毒',
     annotation: '用 ClO₂、Cl₂ 杀细菌、病毒。化学变化',
-    detail: '投加二氧化氯或氯气等消毒剂，杀灭细菌与病毒，属化学变化过程。',
+    detail: '投加二氧化氯或氯气等消毒剂，杀灭细菌与病毒，属化学变化过程。加药间与储罐按安全规范布置。',
     method: null,
-    accent: 0x2b9fff,
-    camOffset: { x: 3, y: 9, z: 11 },
+    accent: 0x4db8ff,
+    camOffset: { x: 2.6, y: 6.5, z: 8.5 },
   },
   {
     id: 'clean',
@@ -81,10 +81,10 @@ export const STAGES = [
     short: '清水池',
     callout: '清水池',
     annotation: '储存达标清水，经配水泵加压送出。',
-    detail: '处理后的清水暂存于清水池，由配水泵加压进入市政供水管网。',
+    detail: '处理后的清水暂存于清水池，由配水泵加压进入市政供水管网，维持管网压力与应急水量。',
     method: null,
-    accent: 0x2b9fff,
-    camOffset: { x: 5, y: 10, z: 13 },
+    accent: 0x4db8ff,
+    camOffset: { x: 4.0, y: 7.5, z: 9.8 },
   },
   {
     id: 'users',
@@ -93,10 +93,10 @@ export const STAGES = [
     short: '用户',
     callout: '用户',
     annotation: '清洁自来水送达居民小区与用户。',
-    detail: '市政管网将达标饮用水输送至住宅、公建等用户终端。',
+    detail: '市政管网将达标饮用水输送至住宅、公建等用户终端，完成从水源到龙头的闭环。',
     method: null,
-    accent: 0x2b9fff,
-    camOffset: { x: 7, y: 12, z: 15 },
+    accent: 0x4db8ff,
+    camOffset: { x: 5.5, y: 9.0, z: 11.5 },
   },
 ];
 

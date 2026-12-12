@@ -521,6 +521,13 @@ html, body {
     radial-gradient(ellipse at 70% 80%, #0c2840 0%, transparent 45%),
     #081420;
 }
+
+/* The hidden attribute must win over display:grid, otherwise the failure card covers a scene that already started. */
+#boot[hidden],
+#webgl-fail[hidden] {
+  display: none;
+}
+
 .boot-card {
   width: min(420px, 90vw);
   padding: 28px 28px 24px;
